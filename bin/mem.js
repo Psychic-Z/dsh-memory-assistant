@@ -372,10 +372,12 @@ if (cmd === 'init') {
       // 极性提醒：问句是否定、命中卡是肯定 → 库里只有「做过」的记录，别把它当「没做过」的证据
       const negHit = st.polarityMismatch && scored.some((s) => st.polarityMismatch.has(s.card.key))
       if (negHit) out('⚠ 你问的是否定（没/未/别），但库里记的是肯定的事实；别把这张卡当成「没发生过」的证据，先跟用户确认。')
+      if (scored.length) out('（哪条不对/不够，说「第几条不对」，我记账）')
       for (const [i, s] of scored.entries()) {
         // 精确命中看覆盖，不看分数（分数里含概念码，容易被误读成"越像越对"）
         const tag = state === 'exact' ? `${Math.round(covOf(s) * 100)}%` : s.score
-        out(`${i + 1}. [${tag}] ${s.card.title}`)
+        // 2026-12-13：带上卡号，让你能直接说「第 2 条不对」——反馈才付得起成本
+        out(`${i + 1}. [${tag}] ${s.card.title}  (${s.card.key})`)
         out(`   ${s.card.one_line}`)
         for (const l of s.card.outline) out(`   · ${l}`)
         // 回原文要的地址：有文件路径就给路径，没路径就给段号（导出里按 u 取原文）
