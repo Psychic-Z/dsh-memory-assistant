@@ -250,7 +250,7 @@ function validate(c) {
   else if (c.outline.some((x) => [...String(x)].length > 22)) e.push('outline line>22')
   const low = c.kw_short === true || c.low_signal === true
   const kwMin = low ? 1 : 3
-  if (!Array.isArray(c.keywords) || c.keywords.length < kwMin || c.keywords.length > 6) e.push('keywords ' + kwMin + '-6')
+  if (!Array.isArray(c.keywords) || c.keywords.length < kwMin || c.keywords.length > 8) e.push('keywords ' + kwMin + '-8')
   if (!c.quote || [...c.quote].length > 40) e.push('quote>40')
   if (!c.u) e.push('no u')
   for (const k of ['ask_hints', 'usage_cues', 'ask_queries', 'trigger', 'question']) {
