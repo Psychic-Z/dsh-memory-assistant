@@ -15,6 +15,7 @@ import { makeRoutes } from './lib/server-routes.js'
 import { noteFailure } from './lib/fail.js'
 import { readConfig } from './lib/server-routes.js'
 import { createImporter } from './lib/import-runner.js'
+import { createRekey } from './lib/rekey.js'
 import { createHintEngine } from './lib/hint.js'
 import { createAutoImport } from './lib/auto-import.js'
 
@@ -73,6 +74,24 @@ export function apply(ctx, config = {}) {
     },
   })
 
+  // 2026-12-14 主人选 B：老卡重抽关键词（2–5 字标准词，允许同义）
+  const rekeyer = createRekey({
+    dataDir: DATA_DIR,
+    llm,
+    model: () => {
+      try {
+        return selection?.currentSelection?.() || null
+      } catch {
+        return null
+      }
+    },
+    log: (m) => {
+      try {
+        ctx.logger?.info?.(`[memory-assistant] rekey ${m}`)
+      } catch (_) {}
+    },
+  })
+
   // 设置页的数据接口 + 导入接口
   try {
     // 准入：把 DSH 的 Host/Origin + 浏览器鉴权检查搬到我们自己的路由入口
@@ -120,7 +139,7 @@ export function apply(ctx, config = {}) {
         return { error: String((e && e.message) || e) }
       }
     }
-    for (const route of makeRoutes({ importer, guard, diagnose, version: readPluginVersion() })) ctx.webServer.register(route)
+    for (const route of makeRoutes({ importer, rekeyer, guard, diagnose, version: readPluginVersion() })) ctx.webServer.register(route)
   } catch (e) {
     try {
       ctx.logger?.warn?.(`[memory-assistant] 设置接口注册失败：${e && e.message ? e.message : e}`)

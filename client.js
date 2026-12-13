@@ -91,6 +91,7 @@ window.__ModuleLoader__.load({
       const [msg, setMsg] = react.useState("");
       const [busy, setBusy] = react.useState(false);
       const [imp, setImp] = react.useState(null);
+      const [rekey, setRekey] = react.useState(null);
       const [tool, setTool] = react.useState(null);
       const [usage, setUsage] = react.useState(null);
       const [impBusy, setImpBusy] = react.useState(false);
@@ -607,6 +608,27 @@ window.__ModuleLoader__.load({
             el("span", { className: "ma-label" }, "自动带上最近"),
             el("div", { className: "ma-radios" }, ...[0, 10, 20, 50, 100].map((n) => radio("recentCards", n, n === 0 ? "不带" : n + " 张"))),
           ),
+        ),
+        el(
+          "div",
+          { className: "ma-card" },
+          el("div", { className: "ma-card-head" }, el("span", { className: "ma-card-title" }, "重抽关键词")),
+          el(
+            "div",
+            { className: "ma-hint", style: { marginBottom: "8px" } },
+            "把老卡的关键词换成 2–5 字标准词（允许同义：删除／误删／丢失）。pinned 卡不动；改前自动备份。",
+          ),
+          el(
+            "div",
+            { className: "ma-row" },
+            el("button", { className: btn("ghost"), disabled: busy, onClick: () => { post("/rekey", { action: "start", limit: 16 }).then((d) => setRekey(d.rekey)).catch((e) => setMsg("重抽失败：" + e.message)); } }, "试跑 16 张"),
+            el("button", { className: btn("primary"), disabled: busy, onClick: () => { post("/rekey", { action: "start" }).then((d) => setRekey(d.rekey)).catch((e) => setMsg("重抽失败：" + e.message)); } }, "全部重抽"),
+            el("button", { className: btn("ghost"), onClick: () => { post("/rekey", { action: "cancel" }).then((d) => setRekey(d.rekey)).catch(() => {}); } }, "暂停"),
+          ),
+          rekey
+            ? el("div", { className: "ma-hint", style: { marginTop: "6px" } },
+                "已改 " + (rekey.changed || 0) + " 张 · 跳过 " + (rekey.skipped || 0) + " · 失败 " + (rekey.failed || 0) + (rekey.running ? " · 进行中" : ""))
+            : null,
         ),
         behaviorCard,
         maintCard,
