@@ -9,6 +9,7 @@
  * 用法：node bin/mem-probe.mjs [--json]
  * 题目和答案键写在下方 PROBES；改题只改这一处。
  */
+import { effectiveState } from '../lib/retrieve.js'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
@@ -94,7 +95,7 @@ function runNew(list, text, stats) {
   const scored = scoreCards(list, q, { stats })
   const picked = rankByState(st, scored, { top: 3, floor: 6 })
   return {
-    state: st.state,
+    state: effectiveState(st, picked),
     top: picked[0] ? { key: picked[0].card.key, title: picked[0].card.title, score: picked[0].score } : null,
     ranked: picked.map((s) => s.card.key),
     st,

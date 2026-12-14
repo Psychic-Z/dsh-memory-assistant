@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { loadCards, saveCards, appendCard, logAsk, logFeedback, readFeedback, readAsks, dataDir, logUsage, readUsage, lastLogErrorInfo, logViaHost } from '../lib/store.js'
-import { scoreCards, gapRatio, mapConcepts, literalState, textStats, rankByState } from '../lib/retrieve.js'
+import { scoreCards, gapRatio, mapConcepts, literalState, textStats, rankByState, effectiveState } from '../lib/retrieve.js'
 import { readConfig } from '../lib/server-routes.js'
 import { noteFailure, readFailures } from '../lib/fail.js'
 import { writeFileSync } from 'node:fs'
@@ -280,7 +280,10 @@ if (cmd === 'init') {
   const scored = codeOnly
     ? allScored.filter((s) => !s.skipped && s.score >= floor).slice(0, top)
     : rankByState(st, allScored, { top, floor })
-  const state = codeOnly ? 'concept' : st.state
+  // 2026-12-14：判态必须和结果一致。
+  // 以前会出现「related 但一张卡都没过门槛」——对用户就是「说有相关、却不给东西」，
+  // 还不如直接说没有（探针里的「量子纠错码」就是这样从 related 空结果变回 none 的）。
+  let state = codeOnly ? 'concept' : effectiveState(st, scored)
   const gap = scored.length > 1 ? gapRatio([...scored].sort((a, b) => b.score - a.score)) : 1
   // 「并列」看的是判态自己的口径：精确命中比字面覆盖，其余比分数
   const tie = scored.length > 1 && (state === 'exact' ? covOf(scored[0]) - covOf(scored[1]) < 0.02 : gap < 0.15)
